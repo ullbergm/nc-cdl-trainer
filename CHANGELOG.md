@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.9.1](https://github.com/ullbergm/nc-cdl-trainer/compare/v2.9.0...v2.9.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **engine:** open the About page when the app loads straight at it ([8de87bd](https://github.com/ullbergm/nc-cdl-trainer/commit/8de87bd9125ddea11ae1cd0f61889f109caccd44))
+* sync trainer-engine v2.5.1 ([8de87bd](https://github.com/ullbergm/nc-cdl-trainer/commit/8de87bd9125ddea11ae1cd0f61889f109caccd44))
+
 ## [2.9.0](https://github.com/ullbergm/nc-cdl-trainer/compare/v2.8.0...v2.9.0) (2026-12-06)
 
 
