@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.7.0](https://github.com/ullbergm/nc-cdl-trainer/compare/v2.6.0...v2.7.0) (2026-12-06)
+
+
+### Features
+
+* grind a shift that holds the clutch in through the pause ([0719b9c](https://github.com/ullbergm/nc-cdl-trainer/commit/0719b9c3aa8b5f4c2cf40115310261cce79cbdea))
+
+
+### Bug Fixes
+
+* give the texting-distance question distractors as exact as its answer ([2c36bdf](https://github.com/ullbergm/nc-cdl-trainer/commit/2c36bdf82d906fde9131aad95dc1c1569ac726a5)), closes [#25](https://github.com/ullbergm/nc-cdl-trainer/issues/25)
+
 ## [2.6.0](https://github.com/ullbergm/nc-cdl-trainer/compare/v2.5.0...v2.6.0) (2026-09-27)
 
 
