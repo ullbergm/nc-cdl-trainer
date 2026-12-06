@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.9.0](https://github.com/ullbergm/nc-cdl-trainer/compare/v2.8.0...v2.9.0) (2026-12-06)
+
+
+### Features
+
+* **engine:** bottom tab bar on phones and wider panel layouts on desktop ([3ea3954](https://github.com/ullbergm/nc-cdl-trainer/commit/3ea39545543a9e0d75740572cca419cf03b03299))
+
+
+### Bug Fixes
+
+* sync trainer-engine v2.5.0 ([3ea3954](https://github.com/ullbergm/nc-cdl-trainer/commit/3ea39545543a9e0d75740572cca419cf03b03299))
+
 ## [2.8.0](https://github.com/ullbergm/nc-cdl-trainer/compare/v2.7.0...v2.8.0) (2026-12-06)
 
 
