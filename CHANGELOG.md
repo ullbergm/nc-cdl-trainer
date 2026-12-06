@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.8.0](https://github.com/ullbergm/nc-cdl-trainer/compare/v2.7.0...v2.8.0) (2026-12-06)
+
+
+### Features
+
+* **engine:** run a mock exam against the real exam's time limit ([88612fc](https://github.com/ullbergm/nc-cdl-trainer/commit/88612fc3d70560edb8398a29d6990051972df7b2))
+* **engine:** warn when a numeric answer stands out from its distractors ([88612fc](https://github.com/ullbergm/nc-cdl-trainer/commit/88612fc3d70560edb8398a29d6990051972df7b2))
+
+
+### Bug Fixes
+
+* **engine:** stop auto-merge lapsing on Dependabot bumps that edit a workflow ([88612fc](https://github.com/ullbergm/nc-cdl-trainer/commit/88612fc3d70560edb8398a29d6990051972df7b2))
+* sync trainer-engine v2.4.0 ([88612fc](https://github.com/ullbergm/nc-cdl-trainer/commit/88612fc3d70560edb8398a29d6990051972df7b2))
+
 ## [2.7.0](https://github.com/ullbergm/nc-cdl-trainer/compare/v2.6.0...v2.7.0) (2026-12-06)
 
 
