@@ -217,6 +217,29 @@ TestSuite.run(() => {
     Math.abs(sim.state().rpm / land * SHIFTING.gears[1].mph - sim.state().mph) < 0.5);
   q('#shrestart').click();
   t('Start over resets the run', sim.state().gear === first && sim.state().log.length === 0);
+  // Single clutching: clutch in, neutral, wait with the clutch still in until
+  // the needle reads right, then try the gear. The engine never got hold of
+  // the gears, so they are still near the old gear's speed and it grinds.
+  while (sim.state().mph < SHIFTING.gears[1].mph) sim.step(0.1);
+  key('keydown', ' ');
+  key('keydown', firstRow === 0 ? 'ArrowDown' : 'ArrowUp');
+  while (sim.state().rpm > sim.wants(second) + 20) sim.step(0.05);
+  t('with the clutch held in through the pause the gears stay near the old speed while the needle falls',
+    sim.state().gear === null && sim.state().clutch && sim.state().shaft - sim.state().rpm > SHIFTING.rpm.drop / 2
+    && q('#shstate').textContent.includes(`The gears are turning at ${sim.state().shaft}`));
+  for (let c = stickCol; c < secondSlot.col; c++) key('keydown', 'ArrowRight');
+  for (let c = stickCol; c > secondSlot.col; c--) key('keydown', 'ArrowLeft');
+  key('keydown', secondSlot.row === 0 ? 'ArrowUp' : 'ArrowDown');
+  t('a single-clutched shift grinds and says to let the clutch out in neutral',
+    sim.state().gear === null && sim.state().grinds === 1
+    && q('#shmsg').textContent.includes('the gears are still turning') && q('#shmsg').textContent.includes('clutch out in neutral'));
+  key('keyup', ' ');
+  t('the clutch out in neutral puts the gears with the engine', sim.state().shaft === sim.state().rpm);
+  key('keydown', ' ');
+  key('keydown', secondSlot.row === 0 ? 'ArrowUp' : 'ArrowDown');
+  t('clutched twice, the same gear goes in', sim.state().gear === second);
+  key('keyup', ' ');
+  q('#shrestart').click();
   // Downshift run: start in top gear at the shift point, slow to the landing
   // rpm, neutral, blip the gas up to what the lower gear wants, gear in.
   const top = SHIFTING.gears[SHIFTING.gears.length - 1].gear, below = SHIFTING.gears[SHIFTING.gears.length - 2].gear;
