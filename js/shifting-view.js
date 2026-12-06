@@ -15,7 +15,10 @@
    each pedal action; Tap has you press twice from memory and tells you how
    far off the pause was (Space taps on a keyboard); Drive is the whole shift
    by hand, clutch held on Space or a pedal button, the stick dragged on the
-   H, with engine physics that only let a gear in when the rpm matches.
+   H, with engine physics that only let a gear in when the rpm matches. The
+   gears in the box are tracked apart from the engine: the clutch out in
+   neutral is what lets the engine bring them to the next gear's speed, so a
+   shift that holds the clutch in through the pause grinds.
 
    Mode, direction, pause lengths, and sound persist in their own
    localStorage key, separate from study progress; drill scores last only
@@ -694,12 +697,19 @@
   // the upshift pause's rate whenever it is not driving the wheels, and the
   // truck coasts a little while it is in neutral, so the road rpm the next
   // gear wants is worked out from where you clutched in, not a fixed number.
-  // A gear only goes in when the engine is near that rpm; further off it
-  // grinds and the stick bounces back to neutral. The clutch coming out in
+  // The gears in the box (the input shaft) turn with the wheels in gear, with
+  // the engine in neutral with the clutch out, and coast down slowly on their
+  // own with the clutch in, which is why the shift needs the clutch out in
+  // neutral: that is the only time the engine can bring the gears to the
+  // speed the next gear wants. A gear only goes in when the gears are near
+  // that rpm; further off it grinds and the stick bounces back to neutral.
+  // Holding the clutch in through the pause leaves the gears where the old
+  // gear had them, and the grind message says so. The clutch coming out in
   // gear is graded on the mismatch at that moment, and the pull to the next
   // shift point is the recover time. Road speed is the state: each gear's rpm
   // per mph comes from the table, so a gear comes in at its listed speed.
   const IDLE = 600, GOVERNOR = 2100, COAST_MPH = 0.6, GAS_RATE = 900;
+  const SHAFT_DRAG = 80; // rpm/s the gears coast down at, freewheeling with the clutch in
   const SMOOTH = 60, ROUGH = 150, SLOT_REACH = 24;
   const SPEEDO_MAX = 80;
   let grindRpm = GRIND; // the live setting; the Drive slider adjusts it
@@ -735,7 +745,7 @@
     const rpm0 = up ? landRpm : RPM.shift;
     return {
       dir, gear: g0, fromGear: g0, stick: slotPoint(findSlot(g0)), clutch: false, gas: false,
-      range: gearRange(g0), rpm: rpm0, mph: rpm0 / rpmPerMph(g0), clutchInRpm: null, clutchInMph: null,
+      range: gearRange(g0), rpm: rpm0, shaft: rpm0, mph: rpm0 / rpmPerMph(g0), clutchInRpm: null, clutchInMph: null,
       msg: up
         ? `Rolling in ${ord(g0)}. ${ord(n)} comes in at ${mphOf(n)} mph, about ${RPM.shift} on the tach: clutch in, neutral, clutch out, wait, clutch in, gear, clutch out.`
         : `Slowing in ${ord(g0)}. Drop to ${ord(n)} when the needle falls to ${landRpm}, at ${mphOf(g0)} mph: clutch in, neutral, clutch out, blip the gas up to what ${ord(n)} wants, clutch in, gear, clutch out.`,
@@ -755,12 +765,17 @@
       s.rpm = s.dir === 'up' ? Math.min(GOVERNOR, s.rpm + accelRate * dt)
         : Math.max(IDLE, s.rpm - accelRate * dt);
       s.mph = s.rpm / rpmPerMph(s.gear);
+      s.shaft = s.rpm;
     } else {
       s.mph = Math.max(0, s.mph - COAST_MPH * dt);
       s.rpm = s.gas ? Math.min(GOVERNOR, s.rpm + GAS_RATE * dt)
         : Math.max(IDLE, s.rpm - fallRate * dt);
+      if (s.gear !== null) s.shaft = rpmPerMph(s.gear) * s.mph; // the wheels turn the gears
+      else if (!s.clutch) s.shaft = s.rpm;                       // the engine turns them
+      else s.shaft = Math.max(0, s.shaft - SHAFT_DRAG * dt);     // freewheeling
     }
     s.rpm = Math.round(s.rpm);
+    s.shaft = Math.round(s.shaft);
   }
 
   function driveClutch(down) {
@@ -783,6 +798,7 @@
       return;
     }
     if (s.gear === null) {
+      s.shaft = s.rpm; // the clutch couples the gears to the engine
       const n = nextGear(s);
       s.msg = !n ? 'Clutch out in neutral.'
         : s.dir === 'up' ? `Clutch out in neutral. The needle is falling; ${ord(n)} wants about ${roadRpm(s, n)} at this speed.`
@@ -826,8 +842,15 @@
     if (gear === null) return bounce(`Nothing in that slot with the range ${s.range}.`);
     if (gear === 'R') return bounce('You are rolling forward; reverse will not go in.');
     const road = roadRpm(s, gear);
-    const diff = s.rpm - road;
+    const diff = s.shaft - road;
     if (Math.abs(diff) > grindRpm) {
+      // The gears are where the engine left them only if the clutch came out
+      // in neutral; otherwise the needle may read right while the gears do not.
+      if (Math.abs(s.shaft - s.rpm) > SMOOTH) {
+        return bounce(`Grind. ${ord(gear)} wants about ${road} and the gears are still turning at ${s.shaft}: with the
+          clutch in, the engine cannot ${diff > 0 ? 'slow' : 'speed up'} them. Let the clutch out in neutral,
+          ${diff > 0 ? 'wait for the needle' : 'blip the gas'}, then clutch in again.`.replace(/\s+/g, ' '), true);
+      }
       return bounce(diff > 0
         ? `Grind. ${ord(gear)} wants about ${road} and the engine is at ${s.rpm}: too high, let the needle fall.`
         : `Grind. ${ord(gear)} wants about ${road} and the engine is at ${s.rpm}: too low, blip the gas to bring it up.`,
@@ -964,7 +987,9 @@
              speed, and the blip on the gas supplies them. Upshift and Downshift above pick the run.`}
           Hold <strong>Space</strong> (or the pedal) for the clutch, drag the stick or use the arrow keys,
           hold <strong>G</strong> to blip the gas, <strong>R</strong> flips the range. A gear only goes in
-          when the needle is near what that gear wants; the clutch coming out is graded on the match.
+          when the gears in the box are turning near what that gear wants, and only the clutch out in
+          neutral lets the engine bring them there: hold the clutch in through the pause and it grinds. The
+          clutch coming out is graded on the match.
           With Sound on you hear the engine follow the needle, the clutch, the gear going home, and a grind
           when it does not.</p>
         <div class="shdrivelay">
@@ -1007,7 +1032,8 @@
     if (s.gear !== null) return `Clutch in, still in ${ord(s.gear)}, ${speedFmt(s.mph)} mph.`;
     const want = n ? `${speedFmt(s.mph)} mph, ${ord(n)} wants about ${roadRpm(s, n)}` : `${speedFmt(s.mph)} mph`;
     const blip = n && s.dir === 'down' && !s.clutch && s.rpm < roadRpm(s, n) - SMOOTH ? ' Blip the gas.' : '';
-    return (s.clutch ? 'Clutch in, neutral. ' : 'Neutral, clutch out. ') + want + '.' + blip;
+    const gears = s.clutch && Math.abs(s.shaft - s.rpm) > SMOOTH ? ` The gears are turning at ${s.shaft}; the clutch out lets the engine move them.` : '';
+    return (s.clutch ? 'Clutch in, neutral. ' : 'Neutral, clutch out. ') + want + '.' + blip + gears;
   }
   function driveLogHTML(s) {
     return s.log.map(e => `<li class="${e.cls}">${ord(e.from)} to ${ord(e.to)} at ${speedFmt(e.mph)} mph
