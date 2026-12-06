@@ -1065,10 +1065,10 @@ const QUESTION_BANK = [
   "sectionName": "Driving Safely",
   "question": "Sending or receiving a text takes your eyes off the road for an average of 4.6 seconds. At 55 mph, how far would you travel in that time without looking at the roadway?",
   "choices": [
-   "100 feet",
-   "250 feet",
+   "247 feet",
+   "304 feet",
    "371 feet",
-   "500 feet"
+   "438 feet"
   ],
   "answer": 2,
   "explanation": "The manual states that at 55 mph you would travel 371 feet, the length of an entire football field, during the average 4.6 seconds that texting takes your eyes off the road.",
